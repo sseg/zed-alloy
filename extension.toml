@@ -1,0 +1,20 @@
+id = "alloy-specification"
+name = "Alloy Specification"
+version = "0.0.1"
+schema_version = 1
+description = "Alloy 6 specification language support"
+repository = "https://github.com/sseg/zed-alloy"
+authors = ["Steven Seguin <steve@qxor.net>"]
+
+[language_servers.alloy-lsp]
+name = "Alloy Language Server"
+languages = ["Alloy"]
+
+[language_servers.alloy-lsp.language_ids]
+Alloy = "alloy"
+
+# Local development only. Replace with a publicly accessible revision before publishing.
+[grammars.alloy]
+repository = "file:///Users/sseg/Projects/zed-alloy"
+rev = "29a28f5e1965074e876b23a97c2f388b25989c43"
+path = "grammar"

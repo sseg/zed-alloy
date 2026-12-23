@@ -1,0 +1,291 @@
+==================
+Double quotes in identifiers, strings, and primes
+==================
+sig s" { a"b"": s" }
+fact "a string" {
+  s" = a"b""
+  s"' = s'
+  "quoted \"string\""
+}
+---
+
+(source_file
+  (signature_declaration
+    (qualified_name (identifier))
+    (declaration
+      (qualified_name (identifier))
+      (expression (qualified_name (identifier)))))
+  (fact_declaration
+    (string)
+    (block
+      (expression
+        (binary_expression
+          (expression (qualified_name (identifier)))
+          (expression (qualified_name (identifier)))))
+      (expression
+        (binary_expression
+          (expression (prime_expression (expression (qualified_name (identifier)))))
+          (expression (prime_expression (expression (qualified_name (identifier)))))))
+      (expression (string)))))
+
+==================
+Defined fields alongside typed fields
+==================
+sig A { r: set A, private closure = ^r, x, y = r + iden }
+pred p[a: A] { a in A }
+---
+
+(source_file
+  (signature_declaration
+    (qualified_name
+      (identifier))
+    (declaration
+      (qualified_name
+        (identifier))
+      (expression
+        (unary_expression
+          (expression
+            (qualified_name
+              (identifier))))))
+    (defined_field
+      (qualified_name
+        (identifier))
+      (expression
+        (unary_expression
+          (expression
+            (qualified_name
+              (identifier))))))
+    (defined_field
+      (qualified_name
+        (identifier))
+      (qualified_name
+        (identifier))
+      (expression
+        (binary_expression
+          (expression
+            (qualified_name
+              (identifier)))
+          (expression)))))
+  (predicate_declaration
+    (qualified_name
+      (identifier))
+    (parameters
+      (declaration
+        (qualified_name
+          (identifier))
+        (expression
+          (qualified_name
+            (identifier)))))
+    (block
+      (expression
+        (binary_expression
+          (expression
+            (qualified_name
+              (identifier)))
+          (expression
+            (qualified_name
+              (identifier))))))))
+
+==================
+Adjacent multiplicities and quantifiers
+==================
+fact {
+ some A
+ some x: A | x in A
+ one A
+ one x: A | x in A
+ lone A
+ lone x: A | x in A
+ no A
+ no x: A | x in A
+}
+---
+
+(source_file
+  (fact_declaration
+    (block
+      (expression
+        (unary_expression
+          (expression
+            (qualified_name
+              (identifier)))))
+      (expression
+        (quantified_expression
+          (declaration
+            (qualified_name
+              (identifier))
+            (expression
+              (qualified_name
+                (identifier))))
+          (expression
+            (binary_expression
+              (expression
+                (qualified_name
+                  (identifier)))
+              (expression
+                (qualified_name
+                  (identifier)))))))
+      (expression
+        (unary_expression
+          (expression
+            (qualified_name
+              (identifier)))))
+      (expression
+        (quantified_expression
+          (declaration
+            (qualified_name
+              (identifier))
+            (expression
+              (qualified_name
+                (identifier))))
+          (expression
+            (binary_expression
+              (expression
+                (qualified_name
+                  (identifier)))
+              (expression
+                (qualified_name
+                  (identifier)))))))
+      (expression
+        (unary_expression
+          (expression
+            (qualified_name
+              (identifier)))))
+      (expression
+        (quantified_expression
+          (declaration
+            (qualified_name
+              (identifier))
+            (expression
+              (qualified_name
+                (identifier))))
+          (expression
+            (binary_expression
+              (expression
+                (qualified_name
+                  (identifier)))
+              (expression
+                (qualified_name
+                  (identifier)))))))
+      (expression
+        (unary_expression
+          (expression
+            (qualified_name
+              (identifier)))))
+      (expression
+        (quantified_expression
+          (declaration
+            (qualified_name
+              (identifier))
+            (expression
+              (qualified_name
+                (identifier))))
+          (expression
+            (binary_expression
+              (expression
+                (qualified_name
+                  (identifier)))
+              (expression
+                (qualified_name
+                  (identifier))))))))))
+
+==================
+Arrow lookahead and comment boundaries
+==================
+sig A {
+ r: A some /* comment */ -> lone A,
+ s: A one -- comment
+ -> set A,
+ t: A lone // comment
+ -> A,
+ u: A set -> some A
+}
+---
+
+(source_file
+  (signature_declaration
+    (qualified_name
+      (identifier))
+    (declaration
+      (qualified_name
+        (identifier))
+      (expression
+        (binary_expression
+          (expression
+            (qualified_name
+              (identifier)))
+          (multiplicity)
+          (comment)
+          (expression
+            (qualified_name
+              (identifier))))))
+    (declaration
+      (qualified_name
+        (identifier))
+      (expression
+        (binary_expression
+          (expression
+            (qualified_name
+              (identifier)))
+          (multiplicity)
+          (comment)
+          (expression
+            (qualified_name
+              (identifier))))))
+    (declaration
+      (qualified_name
+        (identifier))
+      (expression
+        (binary_expression
+          (expression
+            (qualified_name
+              (identifier)))
+          (multiplicity)
+          (comment)
+          (expression
+            (qualified_name
+              (identifier))))))
+    (declaration
+      (qualified_name
+        (identifier))
+      (expression
+        (binary_expression
+          (expression
+            (qualified_name
+              (identifier)))
+          (multiplicity)
+          (expression
+            (qualified_name
+              (identifier))))))))
+
+==================
+Missing brace retains predicate
+==================
+pred unfinished { some x: A | x
+---
+(source_file
+  (predicate_declaration
+    (qualified_name (identifier))
+    (block
+      (expression
+        (quantified_expression
+          (declaration (qualified_name (identifier)) (expression (qualified_name (identifier))))
+          (expression (qualified_name (identifier)))))
+      (MISSING "}"))))
+
+==================
+Dangling join retains following declaration
+==================
+pred unfinished { some x: A | x. }
+sig B {}
+---
+(source_file
+  (predicate_declaration
+    (qualified_name (identifier))
+    (block
+      (expression
+        (quantified_expression
+          (declaration (qualified_name (identifier)) (expression (qualified_name (identifier))))
+          (expression (qualified_name (identifier)))))
+      (ERROR)))
+  (signature_declaration (qualified_name (identifier))))

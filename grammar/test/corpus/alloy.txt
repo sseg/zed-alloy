@@ -1,0 +1,423 @@
+==================
+Modules and declarations
+==================
+module demo/main[exactly A, B]
+private open util/ordering[A] as ord
+abstract sig A { var edge: A -> lone B, value: one B }
+one sig B extends A {} { no edge }
+enum Color { Red, Blue }
+fact invariant { all x: A | some x.edge }
+pred reachable[x: A, y: B] { y in x.^edge }
+fun next[x: A]: set B { x.edge }
+assert Safe { always no A.edge }
+example: run reachable for 5 but exactly 2 A, 1..10 steps expect 1
+check Safe for 3
+---
+
+(source_file
+  (module_declaration
+    (qualified_name
+      (identifier)
+      (identifier))
+    (qualified_name
+      (identifier))
+    (qualified_name
+      (identifier)))
+  (open_declaration
+    (qualified_name
+      (identifier)
+      (identifier))
+    (qualified_name
+      (identifier))
+    (qualified_name
+      (identifier)))
+  (signature_declaration
+    (qualified_name
+      (identifier))
+    (declaration
+      (qualified_name
+        (identifier))
+      (expression
+        (binary_expression
+          (expression
+            (qualified_name
+              (identifier)))
+          (expression
+            (qualified_name
+              (identifier))))))
+    (declaration
+      (qualified_name
+        (identifier))
+      (expression
+        (unary_expression
+          (expression
+            (qualified_name
+              (identifier)))))))
+  (signature_declaration
+    (qualified_name
+      (identifier))
+    (qualified_name
+      (identifier))
+    (block
+      (expression
+        (unary_expression
+          (expression
+            (qualified_name
+              (identifier)))))))
+  (enum_declaration
+    (qualified_name
+      (identifier))
+    (qualified_name
+      (identifier))
+    (qualified_name
+      (identifier)))
+  (fact_declaration
+    (qualified_name
+      (identifier))
+    (block
+      (expression
+        (quantified_expression
+          (declaration
+            (qualified_name
+              (identifier))
+            (expression
+              (qualified_name
+                (identifier))))
+          (expression
+            (unary_expression
+              (expression
+                (binary_expression
+                  (expression
+                    (qualified_name
+                      (identifier)))
+                  (expression
+                    (qualified_name
+                      (identifier)))))))))))
+  (predicate_declaration
+    (qualified_name
+      (identifier))
+    (parameters
+      (declaration
+        (qualified_name
+          (identifier))
+        (expression
+          (qualified_name
+            (identifier))))
+      (declaration
+        (qualified_name
+          (identifier))
+        (expression
+          (qualified_name
+            (identifier)))))
+    (block
+      (expression
+        (binary_expression
+          (expression
+            (qualified_name
+              (identifier)))
+          (expression
+            (binary_expression
+              (expression
+                (qualified_name
+                  (identifier)))
+              (expression
+                (unary_expression
+                  (expression
+                    (qualified_name
+                      (identifier)))))))))))
+  (function_declaration
+    (qualified_name
+      (identifier))
+    (parameters
+      (declaration
+        (qualified_name
+          (identifier))
+        (expression
+          (qualified_name
+            (identifier)))))
+    (expression
+      (unary_expression
+        (expression
+          (qualified_name
+            (identifier)))))
+    (block
+      (expression
+        (binary_expression
+          (expression
+            (qualified_name
+              (identifier)))
+          (expression
+            (qualified_name
+              (identifier)))))))
+  (assertion_declaration
+    (qualified_name
+      (identifier))
+    (block
+      (expression
+        (unary_expression
+          (expression
+            (unary_expression
+              (expression
+                (binary_expression
+                  (expression
+                    (qualified_name
+                      (identifier)))
+                  (expression
+                    (qualified_name
+                      (identifier)))))))))))
+  (command
+    (identifier)
+    (qualified_name
+      (identifier))
+    (scope
+      (number)
+      (type_scope
+        (number)
+        (qualified_name
+          (identifier)))
+      (type_scope
+        (number)
+        (number)))
+    (number))
+  (command
+    (qualified_name
+      (identifier))
+    (scope
+      (number))))
+
+==================
+Quantifiers and comprehension
+==================
+fact { some x, y: A, z: B | x in { a: A | some b: B | a->b in r }
+ all x: A { no x.r }
+}
+---
+
+(source_file
+  (fact_declaration
+    (block
+      (expression
+        (quantified_expression
+          (declaration
+            (qualified_name
+              (identifier))
+            (qualified_name
+              (identifier))
+            (expression
+              (qualified_name
+                (identifier))))
+          (declaration
+            (qualified_name
+              (identifier))
+            (expression
+              (qualified_name
+                (identifier))))
+          (expression
+            (binary_expression
+              (expression
+                (qualified_name
+                  (identifier)))
+              (expression
+                (comprehension
+                  (declaration
+                    (qualified_name
+                      (identifier))
+                    (expression
+                      (qualified_name
+                        (identifier))))
+                  (expression
+                    (quantified_expression
+                      (declaration
+                        (qualified_name
+                          (identifier))
+                        (expression
+                          (qualified_name
+                            (identifier))))
+                      (expression
+                        (binary_expression
+                          (expression
+                            (binary_expression
+                              (expression
+                                (qualified_name
+                                  (identifier)))
+                              (expression
+                                (qualified_name
+                                  (identifier)))))
+                          (expression
+                            (qualified_name
+                              (identifier)))))))))))))
+      (expression
+        (quantified_expression
+          (declaration
+            (qualified_name
+              (identifier))
+            (expression
+              (qualified_name
+                (identifier))))
+          (block
+            (expression
+              (unary_expression
+                (expression
+                  (binary_expression
+                    (expression
+                      (qualified_name
+                        (identifier)))
+                    (expression
+                      (qualified_name
+                        (identifier)))))))))))))
+
+==================
+Temporal and precedence
+==================
+pred p { always (a' = b and before some c) until eventually d; after e
+ a + b & c -> d.e
+ a not /* boundary */ in b
+}
+---
+
+(source_file
+  (predicate_declaration
+    (qualified_name
+      (identifier))
+    (block
+      (expression
+        (binary_expression
+          (expression
+            (binary_expression
+              (expression
+                (unary_expression
+                  (expression
+                    (parenthesized_expression
+                      (expression
+                        (binary_expression
+                          (expression
+                            (binary_expression
+                              (expression
+                                (prime_expression
+                                  (expression
+                                    (qualified_name
+                                      (identifier)))))
+                              (expression
+                                (qualified_name
+                                  (identifier)))))
+                          (expression
+                            (unary_expression
+                              (expression
+                                (unary_expression
+                                  (expression
+                                    (qualified_name
+                                      (identifier)))))))))))))
+              (expression
+                (unary_expression
+                  (expression
+                    (qualified_name
+                      (identifier)))))))
+          (expression
+            (unary_expression
+              (expression
+                (qualified_name
+                  (identifier)))))))
+      (expression
+        (binary_expression
+          (expression
+            (qualified_name
+              (identifier)))
+          (expression
+            (binary_expression
+              (expression
+                (qualified_name
+                  (identifier)))
+              (expression
+                (binary_expression
+                  (expression
+                    (qualified_name
+                      (identifier)))
+                  (expression
+                    (binary_expression
+                      (expression
+                        (qualified_name
+                          (identifier)))
+                      (expression
+                        (qualified_name
+                          (identifier)))))))))))
+      (expression
+        (binary_expression
+          (expression
+            (qualified_name
+              (identifier)))
+          (comment)
+          (expression
+            (qualified_name
+              (identifier))))))))
+
+==================
+Comments and commands
+==================
+// comment
+sig S { f: A one /* c */ -> lone B } -- end
+run { some S } for 1.. steps
+check { no S } for 4 Int, 3 seq expect 0
+---
+
+(source_file
+  (comment)
+  (signature_declaration
+    (qualified_name
+      (identifier))
+    (declaration
+      (qualified_name
+        (identifier))
+      (expression
+        (binary_expression
+          (expression
+            (qualified_name
+              (identifier)))
+          (multiplicity)
+          (comment)
+          (expression
+            (qualified_name
+              (identifier)))))))
+  (comment)
+  (command
+    (block
+      (expression
+        (unary_expression
+          (expression
+            (qualified_name
+              (identifier))))))
+    (scope
+      (type_scope
+        (number))))
+  (command
+    (block
+      (expression
+        (unary_expression
+          (expression
+            (qualified_name
+              (identifier))))))
+    (scope
+      (type_scope
+        (number))
+      (type_scope
+        (number)))
+    (number)))
+
+==================
+Incomplete predicate recovery
+==================
+pred unfinished { some x: A | x.
+---
+
+(source_file
+  (ERROR
+    (qualified_name
+      (identifier))
+    (declaration
+      (qualified_name
+        (identifier))
+      (expression
+        (qualified_name
+          (identifier))))
+    (expression
+      (qualified_name
+        (identifier)))))

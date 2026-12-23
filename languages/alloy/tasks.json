@@ -1,0 +1,34 @@
+[
+  {
+    "label": "Alloy: List commands in current file",
+    "command": "alloy",
+    "args": ["commands", "$ZED_FILE"],
+    "cwd": "$ZED_DIRNAME",
+    "show_command": false,
+    "save": "all",
+    "reveal": "always",
+    "hide": "never"
+  },
+  {
+    "label": "Alloy: Run or check command",
+    "tags": ["alloy-anonymous-command"],
+    "show_command": false,
+    "env": { "ALLOY_MODEL": "$ZED_FILE" },
+    "command": "listing=$(alloy commands \"$ALLOY_MODEL\") || exit; printf '%s\\n' \"$listing\"; printf '\\nEnter command index (blank to cancel): '; IFS= read -r index || exit; case \"$index\" in '') echo 'Cancelled.'; exit 0 ;; *[!0-9]*) echo 'Enter a non-negative numeric index.' >&2; exit 1 ;; esac; printf '%s\\n' \"$listing\" | grep -Eq \"^[[:space:]]*${index}[[:space:]]*[.]\" || { echo 'No such command index.' >&2; exit 1; }; output=$(mktemp -d -t alloy-zed.XXXXXXXX) || exit; printf 'Results directory: %s\\n' \"$output\"; alloy exec --command \"$index\" --type xml --output \"$output\" \"$ALLOY_MODEL\"",
+    "cwd": "$ZED_DIRNAME",
+    "save": "all",
+    "reveal": "always",
+    "hide": "never"
+  },
+  {
+    "label": "Alloy: Run $ZED_CUSTOM_command_name",
+    "tags": ["alloy-named-command"],
+    "show_command": false,
+    "env": { "ALLOY_MODEL": "$ZED_FILE", "ALLOY_COMMAND": "$ZED_CUSTOM_command_name" },
+    "command": "[ -n \"$ALLOY_COMMAND\" ] || { echo 'Missing Alloy command selector.' >&2; exit 1; }; output=$(mktemp -d -t alloy-zed.XXXXXXXX) || exit; printf 'Results directory: %s\\n' \"$output\"; alloy exec --command \"$ALLOY_COMMAND\" --type xml --output \"$output\" \"$ALLOY_MODEL\"",
+    "cwd": "$ZED_DIRNAME",
+    "save": "all",
+    "reveal": "always",
+    "hide": "never"
+  }
+]

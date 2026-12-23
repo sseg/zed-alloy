@@ -1,0 +1,13 @@
+# Operating system metadata
+.DS_Store
+
+# Node and Rust dependencies/build outputs
+node_modules/
+target/
+
+# Zed-generated extension and grammar build artifacts
+/extension.wasm
+/grammars/
+
+# Local logs
+*.log
