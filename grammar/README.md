@@ -5,24 +5,25 @@ An initial editing grammar for Alloy 6. Generate with Tree-sitter CLI 0.25.3
 metadata and the external scanner (`src/scanner.c`) are included; consumers must
 compile and link both `parser.c` and `scanner.c`. Node names and fields are preliminary.
 
+## Upstream References
+
+This Tree-sitter grammar is an independent reimplementation. No upstream parser actions or Java code are copied into this repository (`src/scanner.c` is original C code).
+
+The following files from [AlloyTools/org.alloytools.alloy](https://github.com/AlloyTools/org.alloytools.alloy) (pinned at revision `ed89fdb16c58aea17a55e312c44f99e31aa63ee1`, MIT-licensed) were consulted as language and syntax references:
+
+- `org.alloytools.alloy.core/parser/Alloy.cup`
+- `org.alloytools.alloy.core/parser/Alloy.lex`
+- `org.alloytools.alloy.core/src/main/java/edu/mit/csail/sdg/parser/CompFilter.java`
+
+For historical reference notices only (not the license governing this extension), see [`UPSTREAM-LICENSE.txt`](./UPSTREAM-LICENSE.txt).
+
 ## How this grammar was developed
 
-This is an independently implemented Tree-sitter grammar targeting the **Alloy 6
-specification language**. Its primary references were the official AlloyTools
-parser sources at revision
-[`ed89fdb16c58aea17a55e312c44f99e31aa63ee1`](https://github.com/AlloyTools/org.alloytools.alloy/tree/ed89fdb16c58aea17a55e312c44f99e31aa63ee1):
-
-- [`Alloy.cup`](https://github.com/AlloyTools/org.alloytools.alloy/blob/ed89fdb16c58aea17a55e312c44f99e31aa63ee1/org.alloytools.alloy.core/parser/Alloy.cup), the CUP parser grammar.
-- [`Alloy.lex`](https://github.com/AlloyTools/org.alloytools.alloy/blob/ed89fdb16c58aea17a55e312c44f99e31aa63ee1/org.alloytools.alloy.core/parser/Alloy.lex), the lexer and token definitions.
-- [`CompFilter.java`](https://github.com/AlloyTools/org.alloytools.alloy/blob/ed89fdb16c58aea17a55e312c44f99e31aa63ee1/org.alloytools.alloy.core/src/main/java/edu/mit/csail/sdg/parser/CompFilter.java), which transforms tokens before the CUP parser sees them.
-
-We used these sources to inform the Tree-sitter rules, including declarations,
-relational and temporal expressions, command syntax, and lexer ambiguities;
-the Java parser actions are not used by Tree-sitter. The custom external scanner
-in `src/scanner.c` handles multiplicity lookahead before arrows, including
-intervening comments. It is part of this Tree-sitter implementation, not a copy
-of the upstream Java filter. The grammar is intended for editor parsing: it does
-not perform Alloy name/type resolution or Analyzer checks.
+The reference sources informed the Tree-sitter rules for declarations,
+relational and temporal expressions, command syntax, and lexer ambiguities.
+The external scanner handles multiplicity lookahead before arrows, including
+intervening comments. The grammar is intended for editor parsing: it does not
+perform Alloy name/type resolution or Analyzer checks.
 
 `grammar.js` is the authored grammar; `src/parser.c`, `src/grammar.json`, and
 `src/node-types.json` are generated with Tree-sitter CLI 0.25.3. The focused
@@ -31,19 +32,6 @@ selected editor queries, and regression cases. See the validation sections below
 for what has and has not been checked; referencing the official sources does
 not establish complete compatibility.
 
-### Upstream notices
-
-The upstream parser and lexer files retain an "Alloy Analyzer 4" copyright
-heading even though the pinned sources include Alloy 6 temporal additions.
-`Alloy.cup` and `Alloy.lex` carry Felix Chang's 2006–2008 notice;
-`CompFilter.java` carries his 2006–2009 notice. Both notices and their MIT
-permission text are reproduced in [UPSTREAM-LICENSE.txt](UPSTREAM-LICENSE.txt).
-We retain them as attribution for the source material consulted. That file is
-not a license selection for this extension. The upstream repository's
-[license file at the pinned revision](https://github.com/AlloyTools/org.alloytools.alloy/blob/ed89fdb16c58aea17a55e312c44f99e31aa63ee1/LICENSE)
-states that the Apache text below its warning is not yet valid and that the code
-is currently under the MIT license. Review applicable notices and choose the
-extension's own license before publication.
 
 ## Kitchen-sink integration tests
 
