@@ -1,6 +1,6 @@
 id = "alloy-specification"
 name = "Alloy Specification"
-version = "0.0.1"
+version = "0.1.0"
 schema_version = 1
 description = "Alloy 6 specification language support"
 repository = "https://github.com/sseg/zed-alloy"
