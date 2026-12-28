@@ -46,10 +46,12 @@ python3 -B grammar/test/test_lsp.py
 The query tests check a clean parse and selected highlighting, outline, and
 runnable captures. They require Tree-sitter CLI 0.25.3 on PATH, or npm with
 `tree-sitter-cli@0.25.3` already cached for offline use. They do not verify the
-actual Zed UI. The LSP test requires Alloy 6.2 or later on PATH; it opens the
-model over stdio and checks one same-file go-to-definition response without
-running a solver. It does not test cross-file imports, diagnostic refresh, or
-Zed's integration. Continue to run `tree-sitter test` for the separate
+actual Zed UI. The LSP tests require Alloy 6.2 or later on PATH; they open models over stdio
+and check same-file navigation and navigation from `navigation_client.als` to
+a signature in its imported `navigation_library.als`, without running a solver.
+The imported file is not separately opened. These tests do not check diagnostic
+refresh or Zed's integration. Alloy 6.2 may delay diagnostic publication until
+another request triggers parsing. Continue to run `tree-sitter test` for the separate
 expected-tree and incomplete-input corpus.
 
 ## Validation and known limitations

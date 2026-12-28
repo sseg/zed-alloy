@@ -25,7 +25,7 @@
     "tags": ["alloy-named-command"],
     "show_command": false,
     "env": { "ALLOY_MODEL": "$ZED_FILE", "ALLOY_COMMAND": "$ZED_CUSTOM_command_name" },
-    "command": "[ -n \"$ALLOY_COMMAND\" ] || { echo 'Missing Alloy command selector.' >&2; exit 1; }; output=$(mktemp -d -t alloy-zed.XXXXXXXX) || exit; printf 'Results directory: %s\\n' \"$output\"; alloy exec --command \"$ALLOY_COMMAND\" --type xml --output \"$output\" \"$ALLOY_MODEL\"",
+    "command": "[ -n \"$ALLOY_COMMAND\" ] || { echo 'Missing Alloy command selector.' >&2; exit 1; }; output=$(mktemp -d -t alloy-zed.XXXXXXXX) || exit; printf 'Results directory: %s\\n' \"$output\"; alloy exec --command \"$ALLOY_COMMAND\" --type xml --output \"$output\" \"$ALLOY_MODEL\" || exit $?; [ -f \"$output/receipt.json\" ] || { echo \"Alloy produced no receipt for '$ALLOY_COMMAND'; the selector may no longer match. Refresh the gutter and try again.\" >&2; exit 1; }",
     "cwd": "$ZED_DIRNAME",
     "save": "all",
     "reveal": "always",

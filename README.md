@@ -41,7 +41,7 @@ A gutter checkmark indicates that the task process completed successfully, **not
 
 Some Java versions print native-access warnings when Alloy runs. These come from the Java runtime used by the `alloy` launcher and are not suppressed by the extension.
 
-**Limitations:** Alloy's name selector can execute multiple commands with the same name; it can also exit successfully without running anything if the selector no longer matches. For commands using `implies` between commands, Alloy 6.2's listing and execution can refer to different parts of the command. Check the terminal output and do not rely on the gutter to distinguish these cases. Editing the model before a task runs or reruns can also make the captured selector stale.
+**Limitations:** Alloy's name selector can execute multiple commands with the same name. The task reports an error if Alloy produces no receipt, as can happen when a selector no longer matches. For commands using `implies` between commands, Alloy 6.2's listing and execution can refer to different parts of the command. Check the terminal output and do not rely on the gutter to distinguish these cases. Editing the model before a task runs or reruns can also make the captured selector stale.
 
 You can bind the task in your Zed keymap (**zed: open keymap**); choose a shortcut that does not conflict with your existing bindings:
 
@@ -78,6 +78,7 @@ From the repository root, run the separate integration tests:
 ```sh
 python3 -B grammar/test/test_queries.py
 python3 -B grammar/test/test_lsp.py
+python3 -B grammar/test/test_tasks.py
 ```
 
-The query tests require Tree-sitter CLI 0.25.3 on PATH, or npm with `tree-sitter-cli@0.25.3` already cached. They check selected parsing and query captures, not the Zed UI. The LSP test requires an Alloy 6.2 or later `alloy` launcher on PATH and checks one same-file definition over stdio; it does not test cross-file imports, diagnostic refresh, Zed integration or solver execution. See [grammar/README.md](grammar/README.md) for details and [PLAN.md](PLAN.md) for remaining work.
+The query tests require Tree-sitter CLI 0.25.3 on PATH, or npm with `tree-sitter-cli@0.25.3` already cached. They check selected parsing and query captures, not the Zed UI. The LSP tests require an Alloy 6.2 or later `alloy` launcher on PATH and check same-file and imported-signature definitions over stdio; they do not test diagnostic refresh or Zed integration. The task tests exercise named execution and stale selectors using the installed Alloy CLI. See [grammar/README.md](grammar/README.md) for details and [PLAN.md](PLAN.md) for remaining work.

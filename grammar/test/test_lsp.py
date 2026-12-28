@@ -24,6 +24,26 @@ def position(text, offset):
 
 class LspDefinitionTest(unittest.TestCase):
     def test_node_parameter_definition(self):
+        text = FIXTURE.read_text(encoding="utf-8")
+        declaration = re.search(r"\bsig\s+(Node)\s*\{\s*edge\s*:\s*set\s+Node\s*\}", text)
+        parameter = re.search(r"\bpred\s+connected\s*\[\s*n\s*:\s*(Node)\s*\]", text)
+        body = re.search(r"\bpred\s+connected\s*\[[^\]]*\]\s*\{\s*some\s+n\s*\.\s*edge\s*\}", text)
+        run = re.search(r"\brun\s+connected\b", text)
+        self.assertTrue(declaration and parameter and body and run, "Kitchen-sink navigation fixture changed")
+        self.check_definition(FIXTURE, text, parameter, FIXTURE, text, declaration)
+
+    def test_imported_signature_definition(self):
+        client = FIXTURE.parent / "navigation_client.als"
+        library = FIXTURE.parent / "navigation_library.als"
+        text = client.read_text(encoding="utf-8")
+        library_text = library.read_text(encoding="utf-8")
+        self.assertRegex(text, r"\bopen\s+navigation_library\b")
+        reference = re.search(r"\bpred\s+usesImported\s*\[\s*n\s*:\s*(ImportedNode)\s*\]", text)
+        declaration = re.search(r"\bsig\s+(ImportedNode)\s*\{", library_text)
+        self.assertTrue(reference and declaration, "Cross-file navigation fixtures changed")
+        self.check_definition(client, text, reference, library, library_text, declaration)
+
+    def check_definition(self, source, text, reference, target, target_text, declaration):
         alloy = shutil.which("alloy")
         self.assertIsNotNone(alloy, "Alloy 6.2 is required; 'alloy' was not found on PATH")
         try:
@@ -36,17 +56,7 @@ class LspDefinitionTest(unittest.TestCase):
         version_match = re.fullmatch(r"(\d+)\.(\d+)(?:\.\d+)?", version.stdout.strip())
         self.assertIsNotNone(version_match, f"Unrecognized Alloy version: {version.stdout!r}")
         self.assertGreaterEqual(tuple(map(int, version_match.groups())), (6, 2), "Alloy 6.2 or later is required")
-        self.assertTrue(FIXTURE.is_file(), f"Fixture missing: {FIXTURE}")
-        text = FIXTURE.read_text(encoding="utf-8")
-        declaration = re.search(r"\bsig\s+(Node)\s*\{\s*edge\s*:\s*set\s+Node\s*\}", text)
-        parameter = re.search(r"\bpred\s+connected\s*\[\s*n\s*:\s*(Node)\s*\]", text)
-        body = re.search(r"\bpred\s+connected\s*\[[^\]]*\]\s*\{\s*some\s+n\s*\.\s*edge\s*\}", text)
-        run = re.search(r"\brun\s+connected\b", text)
-        self.assertTrue(
-            declaration and parameter and body and run,
-            "Fixture must contain 'sig Node { edge: set Node }', "
-            "'pred connected[n: Node] { some n.edge }', and 'run connected'",
-        )
+
 
         try:
             process = subprocess.Popen(
@@ -113,8 +123,9 @@ class LspDefinitionTest(unittest.TestCase):
                     return message["result"]
 
         try:
-            root_uri = FIXTURE.parent.resolve().as_uri()
-            uri = FIXTURE.resolve().as_uri()
+            root_uri = source.parent.resolve().as_uri()
+            uri = source.resolve().as_uri()
+            target_uri = target.resolve().as_uri()
             send({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
                 "processId": None, "rootUri": root_uri, "capabilities": {},
             }})
@@ -125,16 +136,16 @@ class LspDefinitionTest(unittest.TestCase):
                 "textDocument": {"uri": uri, "languageId": "alloy", "version": 1, "text": text},
             }})
             send({"jsonrpc": "2.0", "id": 2, "method": "textDocument/definition", "params": {
-                "textDocument": {"uri": uri}, "position": position(text, parameter.start(1)),
+                "textDocument": {"uri": uri}, "position": position(text, reference.start(1)),
             }})
             result = response(2)
             locations = result if isinstance(result, list) else [result]
             expected_range = {
-                "start": position(text, declaration.start(1)),
-                "end": position(text, declaration.end(1)),
+                "start": position(target_text, declaration.start(1)),
+                "end": position(target_text, declaration.end(1)),
             }
             def matches_declaration(loc):
-                if not isinstance(loc, dict) or loc.get("uri") != uri:
+                if not isinstance(loc, dict) or loc.get("uri") != target_uri:
                     return False
                 result_range = loc.get("range")
                 if not isinstance(result_range, dict) or result_range.get("start") != expected_range["start"]:
@@ -147,7 +158,7 @@ class LspDefinitionTest(unittest.TestCase):
 
             self.assertTrue(
                 any(matches_declaration(loc) for loc in locations),
-                f"Expected Node declaration at {uri} containing {expected_range}; got {result!r}",
+                f"Expected declaration at {target_uri} containing {expected_range}; got {result!r}",
             )
         finally:
             process.terminate()
