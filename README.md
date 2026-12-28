@@ -8,11 +8,11 @@ It provides grammar-based highlighting, bracket matching, indentation, comment t
 
 A Zed Extensions catalog release is planned, not available from this repository as a confirmed published release. Once published, search for **Alloy Specification** in Zed's Extensions view and install it there.
 
-The current manifest is **not ready for publication or portable installation**: its grammar points to a machine-specific local Git URL and revision. A publicly accessible grammar repository and revision must replace those values before release.
+The repository is currently private. The manifest fetches the grammar from a pinned revision over SSH, so development installation requires GitHub access to the repository and working SSH authentication. Before catalog publication, the repository must be public and the grammar URL must use public HTTPS.
 
 ### Development installation
 
-1. Clone this repository locally. For a local development copy, update the grammar `repository` and `rev` in `extension.toml` to a Git-accessible repository and revision containing the grammar. Zed fetches that revision, not uncommitted grammar changes; update it after committing or snapshotting grammar changes.
+1. Clone this repository locally. Zed fetches the grammar revision pinned in `extension.toml`, not uncommitted grammar changes. After changing the grammar, publish a revision containing the generated parser and update the pin to that revision.
 2. In Zed, open the Extensions view, choose **Install Dev Extension**, and select the local repository directory.
 3. Open an `.als` file to try the editing features. If installation fails, use **zed: open log** for details.
 
