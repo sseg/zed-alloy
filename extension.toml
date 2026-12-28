@@ -13,8 +13,7 @@ languages = ["Alloy"]
 [language_servers.alloy-lsp.language_ids]
 Alloy = "alloy"
 
-# Private development repository; switch to public HTTPS before catalog publication.
 [grammars.alloy]
-repository = "ssh://git@github.com/sseg/zed-alloy.git"
+repository = "https://github.com/sseg/zed-alloy.git"
 rev = "8d26e5c41ef5bf6a34c19469dbdc88e8e05074c4"
 path = "grammar"
